@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>$end to ribbon~</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg1:#d9fbf6;--bg2:#ffe3f1;--teal:#39c5bb;--deep:#0f8f87;--pink:#ff7eb6;--ink:#1d4a47;--card:#ffffffcc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0d3b38;--bg2:#3a1c30;--ink:#e6fffc;--card:#12312fcc}}
+:root[data-theme="dark"]{--bg1:#0d3b38;--bg2:#3a1c30;--ink:#e6fffc;--card:#12312fcc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;
+font-family:"Quicksand","Trebuchet MS",system-ui,sans-serif;color:var(--ink);
+background:linear-gradient(160deg,var(--bg1),var(--bg2));background-color:var(--bg1)}
+.card{width:100%;max-width:380px;background:var(--card);border:3px solid var(--teal);border-radius:28px;
+padding:28px 22px;text-align:center;box-shadow:0 10px 30px #39c5bb55}
+.bow{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto}
+h1{margin:6px 0 2px;font-size:26px;color:var(--deep)}
+p{margin:0 0 18px;font-size:15px;opacity:.85}
+.amt{display:flex;align-items:center;background:#fff;border:3px solid var(--pink);border-radius:18px;padding:8px 14px;color:#1d4a47}
+.amt span{font-size:28px;font-weight:700;color:var(--pink)}
+.amt input{flex:1;min-width:0;border:0;outline:0;font-size:30px;font-weight:700;padding:6px;background:transparent;color:#1d4a47;font-family:inherit}
+.chips{display:flex;gap:8px;justify-content:center;margin:14px 0}
+.chips button{flex:1;border:2px solid var(--teal);background:transparent;color:var(--deep);border-radius:14px;padding:8px 0;font-weight:700;font-size:15px;font-family:inherit}
+.pay{width:100%;border:0;border-radius:18px;padding:16px;font-size:19px;font-weight:700;font-family:inherit;color:#fff;
+background:linear-gradient(90deg,var(--teal),var(--pink));box-shadow:0 5px 0 var(--deep)}
+.pay:active{transform:translateY(3px);box-shadow:0 2px 0 var(--deep)}
+#msg{min-height:20px;margin-top:12px;font-size:14px;color:#d6336c}
+small{display:block;margin-top:10px;opacity:.7;font-size:12px}
+</style>
+</head>
+<body>
+<div class="card">
+  <!-- REPLACE the src below with your own image, e.g. src="ribbon.png" (put ribbon.png next to this file) -->
+  <img class="bow" id="ribbon" alt="Ribbon" src="https://cdn3.emoji.gg/emojis/64194-rabbit-hole-miku-phone.png">
+  <h1>Send To Ribbon!~</h1>
+  <p>Support me~</p>
+  <div class="amt"><span>$</span><input id="amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="5.00"></div>
+  <div class="chips">
+    <button type="button" data-v="5">$5</button><button type="button" data-v="10">$10</button><button type="button" data-v="25">$25</button>
+  </div>
+  <button class="pay" id="pay" type="button">Lose~💖</button>
+  <div id="msg"></div>
+  <small>Secure payment by Stripe. Minimum $1.</small>
+</div>
+<script>
+var input=document.getElementById('amount'),msg=document.getElementById('msg'),btn=document.getElementById('pay');
+document.querySelectorAll('.chips button').forEach(function(b){b.onclick=function(){input.value=b.dataset.v}});
+btn.onclick=async function(){
+  var v=parseFloat(input.value);
+  if(!(v>=1)){msg.textContent='Please enter at least $1.';return}
+  msg.textContent='';btn.disabled=true;btn.textContent='Opening checkout…';
+  try{
+    var r=await fetch('/.netlify/functions/create-checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({amount:Math.round(v*100)})});
+    var d=await r.json();
+    if(d.url){location.href=d.url}else{throw new Error('no url')}
+  }catch(e){msg.textContent='Checkout isn’t connected yet. Deploy this on Netlify with the function.';btn.disabled=false;btn.textContent='Lose~💖'}
+};
+</script>
+</body>
+</html>
